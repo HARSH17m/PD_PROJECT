@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToolForge — Your micro-tools portal</title>
+  <link rel="stylesheet" href="{% static 'webpages/style.css' %}">
+</head>
+<body>
+
+<div class="portal-wrap">
+
+  <!-- HEADER -->
+  <header class="portal-header">
+    <div class="logo">Tool<span>Forge</span></div>
+    <form class="search-bar" method="GET" action="{% url 'home' %}">
+      <input type="hidden" name="category" value="{{ active_category }}">
+      <input type="text" name="q" value="{{ query }}" placeholder="Search tools…">
+      <button type="submit">Search</button>
+    </form>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero-label">Your productivity portal</p>
+    <h1 class="hero-title">Every small task,<br>handled in one click.</h1>
+    <p class="hero-sub">A growing suite of focused tools for billing, expenses, tracking, and everyday online tasks.</p>
+    <div class="hero-stats">
+      <div><span class="stat-val">{{ total_tools }}</span><span class="stat-lbl">Tools available</span></div>
+      <div><span class="stat-val">Free</span><span class="stat-lbl">Always</span></div>
+    </div>
+  </section>
+
+  <!-- CATEGORY FILTERS -->
+  <nav class="filter-row" aria-label="Filter by category">
+    {% for cat in categories %}
+      <a href="?category={{ cat }}&q={{ query }}"
+         class="filter-btn {% if cat == active_category %}active{% endif %}">
+        {{ cat }}
+      </a>
+    {% endfor %}
+  </nav>
+
+  <!-- TOOLS GRID -->
+  <p class="section-label">{{ tools|length }} tool{{ tools|length|pluralize }} found</p>
+
+  <div class="tools-grid">
+    {% for tool in tools %}
+      <a href="{% url tool.url_name %}" class="tool-card {% if tool.is_new %}is-new{% endif %}">
+        <div class="tool-icon icon-{{ tool.icon }}"></div>
+        <div class="tool-name">{{ tool.name }}</div>
+        <div class="tool-desc">{{ tool.desc }}</div>
+        <span class="tool-tag">{{ tool.category }}</span>
+        {% if tool.is_new %}<span class="badge-new">New</span>{% endif %}
+      </a>
+    {% empty %}
+      <p class="empty-state">No tools match your search. <a href="{% url 'home' %}">Clear filters</a></p>
+    {% endfor %}
+  </div>
+
+</div>
+
+</body>
+</html>
